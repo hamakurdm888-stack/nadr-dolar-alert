@@ -1,0 +1,16 @@
+{
+  "name": "nadr-dollar-alert",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NADR Dollar Alert - Erbil USD/IQD converter with automatic and manual rates",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
