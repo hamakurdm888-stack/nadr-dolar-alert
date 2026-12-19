@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4d55bd">
+  <title>گۆڕینی دۆلار بۆ دیناری عێراقی</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#f4f5f8;color:#171717;font-family:Tahoma,Arial,sans-serif}
+    .top{height:86px;background:#4d55bd;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;box-shadow:0 3px 12px #0002}
+    .brand{font-size:23px;font-weight:700}
+    .top .mark{font-size:30px}
+    main{width:min(760px,94%);margin:22px auto 35px}
+    .rate,.converter,.keypad{background:#fff;border-radius:17px;box-shadow:0 4px 17px #00000012;margin-bottom:18px}
+    .rate{padding:20px;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+    .rate h2{font-size:18px;margin:0 0 8px}
+    .rate p{margin:0;color:#6269a9;line-height:1.8}
+    .rate input{width:130px;padding:12px;border:1px solid #d8d9e3;border-radius:10px;font-size:17px;text-align:center}
+    .rate-controls{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+    .rate-controls button{font-size:13px;padding:9px 10px}
+    .rate-controls .auto{background:#16865b;color:#fff}
+    .rate-status{font-size:12px!important;color:#666!important;margin-top:8px!important;max-width:190px}
+    @media(max-width:480px){.rate{align-items:flex-start}.rate label{width:100%}.rate input{width:100%}.rate-controls{flex-direction:row}.rate-controls button{flex:1}}
+    .converter{padding:24px}
+    .currency{display:flex;align-items:center;gap:13px}
+    .currency .symbol{background:#4d55bd;color:#fff;border-radius:12px;padding:12px 15px;font-size:25px}
+    .currency select{flex:1;min-width:0;padding:15px;border:1px solid #d8d9e3;border-radius:10px;background:#fff;color:#555d9e;font-size:18px}
+    .amount{width:100%;border:0;border-bottom:1px solid #eee;text-align:center;font-size:42px;padding:25px 8px;margin:12px 0 23px;outline:none;color:#222;direction:ltr}
+    .result{font-size:clamp(30px,7vw,44px);text-align:center;padding:23px 5px 8px;direction:rtl;overflow-wrap:anywhere}
+    .result small{display:block;font-size:15px;color:#747474;margin-top:12px}
+    .actions{display:flex;gap:10px;margin-top:20px}
+    button{border:0;border-radius:10px;padding:13px 18px;font-size:17px;cursor:pointer}
+    .clear{background:#f04438;color:#fff;flex:1}
+    .copy{background:#4d55bd;color:#fff;flex:1}
+    .keypad{padding:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    .keypad button{background:#f0f0f0;color:#111;font-size:25px;padding:17px 5px}
+    .keypad button:active{background:#dfe1f5}
+    .note{text-align:center;color:#777;font-size:13px;line-height:1.8;margin:12px}
+    @media(min-width:600px){.keypad{grid-template-columns:repeat(4,1fr)}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">گۆڕینی دراو</div>
+    <div class="mark">💱</div>
+  </header>
+
+  <main>
+    <section class="rate">
+      <div>
+        <h2>نرخی گۆڕین</h2>
+        <p>١ دۆلاری ئەمریکی = <strong id="rateText">١٬٦٨٤</strong> دیناری عێراقی</p>
+      </div>
+      <label>
+        <span style="display:block;font-size:13px;color:#666;margin-bottom:6px">نرخی هەر ١ دۆلار</span>
+        <input id="rate" type="number" min="1" step="0.01" value="1684">
+        <div class="rate-controls">
+          <button type="button" id="saveManual" class="copy">پاشەکەوتی نرخی دەستی</button>
+          <button type="button" id="useAuto" class="auto">نرخی ئۆتۆماتیکی</button>
+        </div>
+        <p id="rateStatus" class="rate-status">دۆخ: چاوەڕوانی پەیوەندی بە سێرڤەر</p>
+      </label>
+    </section>
+
+    <section class="converter">
+      <div class="currency">
+        <div class="symbol">$</div>
+        <select id="quickAmount" aria-label="هەڵبژاردنی بڕی دۆلار">
+          <option value="">هەڵبژێرە</option>
+          <option value="100">100 دۆلار</option>
+          <option value="200">200 دۆلار</option>
+          <option value="300">300 دۆلار</option>
+          <option value="400">400 دۆلار</option>
+          <option value="500">500 دۆلار</option>
+          <option value="600">600 دۆلار</option>
+          <option value="700">700 دۆلار</option>
+          <option value="800">800 دۆلار</option>
+          <option value="900">900 دۆلار</option>
+        </select>
+      </div>
+      <input class="amount" id="usd" type="number" min="0" step="any" placeholder="0" inputmode="decimal" aria-label="بڕی دۆلار">
+      <div class="currency">
+        <div class="symbol">د.ع</div>
+        <select aria-label="دراوی خوارەوە" disabled>
+          <option>دیناری عێراقی (IQD)</option>
+        </select>
+      </div>
+      <div class="result" id="iqd">٠ دینار</div>
+      <div class="actions">
+        <button class="clear" id="clear">پاککردنەوە</button>
+        <button class="copy" id="copy">کۆپیکردنی ئەنجام</button>
+      </div>
+    </section>
+
+    <section class="keypad" aria-label="ژمارەکان">
+      <button data-key="1">١</button><button data-key="2">٢</button><button data-key="3">٣</button>
+      <button data-key="4">٤</button><button data-key="5">٥</button><button data-key="6">٦</button>
+      <button data-key="7">٧</button><button data-key="8">٨</button><button data-key="9">٩</button>
+      <button data-key=".">.</button><button data-key="0">٠</button><button data-key="back">⌫</button>
+    </section>
+    <p class="note">تێبینی: نرخی گۆڕین لەسەر ١٬٦٨٤ دانراوە و دەتوانیت لە سەرەوە بیگۆڕیت. ئەمە نرخی نموونەیە، نەک نرخی ئۆتۆماتیکی بازاڕ.</p>
+  </main>
+
+  <script>
+    const usdInput = document.getElementById('usd');
+    const rateInput = document.getElementById('rate');
+    const result = document.getElementById('iqd');
+    const rateText = document.getElementById('rateText');
+    const rateStatus = document.getElementById('rateStatus');
+    const fmt = new Intl.NumberFormat('en-US', {maximumFractionDigits: 2});
+    let currentMode = 'auto';
+
+    function convert(){
+      const usd = Number(usdInput.value) || 0;
+      const rate = Number(rateInput.value) || 0;
+      result.textContent = fmt.format(usd * rate) + ' دینار';
+      rateText.textContent = fmt.format(rate);
+    }
+
+    function setStatus(message){ rateStatus.textContent = message; }
+
+    async function loadRate(){
+      try {
+        const response = await fetch('/api/rate', {cache:'no-store'});
+        if (!response.ok) throw new Error('سێرڤەر وەڵامی دروستی نەدا');
+        const data = await response.json();
+        if (data.rate && data.rate > 0) {
+          rateInput.value = data.rate;
+          currentMode = data.mode || 'auto';
+          const updated = data.updatedAt ? new Date(data.updatedAt).toLocaleString('ku-IQ') : '';
+          setStatus(currentMode === 'manual'
+            ? 'دۆخ: نرخی دەستی' + (updated ? ' | ' + updated : '')
+            : 'دۆخ: ئۆتۆماتیکی هەولێر' + (updated ? ' | نوێکراوەتەوە: ' + updated : ''));
+          convert();
+        } else {
+          setStatus('نرخی سێرڤەر بەردەست نییە');
+        }
+      } catch (error) {
+        setStatus('پەیوەندی بە سێرڤەر نییە؛ نرخەکە بە دەست دەتوانیت بگۆڕیت.');
+      }
+    }
+
+    async function saveManualRate(){
+      const rate = Number(rateInput.value);
+      if (!Number.isFinite(rate) || rate <= 0) {
+        alert('تکایە نرخێکی دروست بنووسە.');
+        return;
+      }
+      const pin = prompt('وشەی نهێنی بەڕێوەبەر بنووسە:');
+      if (!pin) return;
+      try {
+        const response = await fetch('/api/rate/manual', {
+          method:'POST',
+          headers:{'Content-Type':'application/json','x-admin-pin':pin},
+          body:JSON.stringify({rate})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'هەڵەیەک ڕوویدا');
+        currentMode = 'manual';
+        setStatus('دۆخ: نرخی دەستی پاشەکەوت کرا');
+        convert();
+        alert('نرخی دەستی پاشەکەوت کرا ✓');
+      } catch (error) {
+        alert(error.message || 'نەتوانرا نرخەکە پاشەکەوت بکرێت.');
+      }
+    }
+
+    async function useAutomaticRate(){
+      const pin = prompt('بۆ گەڕانەوە بۆ نرخی ئۆتۆماتیکی، وشەی نهێنی بەڕێوەبەر بنووسە:');
+      if (!pin) return;
+      try {
+        const response = await fetch('/api/rate/auto', {
+          method:'POST',
+          headers:{'x-admin-pin':pin}
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'هەڵەیەک ڕوویدا');
+        await loadRate();
+        alert('گەڕایتەوە بۆ نرخی ئۆتۆماتیکی ✓');
+      } catch (error) {
+        alert(error.message || 'نەتوانرا بگەڕێیتەوە بۆ نرخی ئۆتۆماتیکی.');
+      }
+    }
+
+    usdInput.addEventListener('input', convert);
+    rateInput.addEventListener('input', convert);
+
+    document.getElementById('quickAmount')?.addEventListener('change', (event) => {
+      if (event.target.value) {
+        usdInput.value = event.target.value;
+        convert();
+      }
+    });
+
+    document.querySelectorAll('[data-key]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.key;
+        if(key === 'back') usdInput.value = usdInput.value.slice(0,-1);
+        else if(key === '.' && usdInput.value.includes('.')) return;
+        else usdInput.value += key;
+        convert();
+      });
+    });
+
+    document.getElementById('clear').addEventListener('click', () => {
+      usdInput.value = '';
+      convert();
+      usdInput.focus();
+    });
+
+    document.getElementById('copy').addEventListener('click', async () => {
+      const text = result.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById('copy').textContent = 'کۆپی کرا ✓';
+        setTimeout(() => document.getElementById('copy').textContent = 'کۆپیکردنی ئەنجام', 1500);
+      } catch {
+        alert(text);
+      }
+    });
+
+    document.getElementById('saveManual').addEventListener('click', saveManualRate);
+    document.getElementById('useAuto').addEventListener('click', useAutomaticRate);
+
+    convert();
+    loadRate();
+    // Refresh the displayed rate periodically; the server caches the upstream quote.
+    setInterval(loadRate, 5 * 60 * 1000);
+  </script>
+</body>
+</html>
